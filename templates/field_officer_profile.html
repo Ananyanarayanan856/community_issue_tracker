@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    body {
+        background-color: #f4f6f9;
+    }
+
+    .profile-card {
+        border: none;
+        border-radius: 15px;
+    }
+
+    .profile-card .card-body {
+        padding: 2rem;
+    }
+
+    .section-title {
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1rem;
+    }
+
+    .form-control, select, textarea {
+        border-radius: 10px !important;
+    }
+
+    .btn {
+        border-radius: 10px;
+    }
+
+    .readonly-fieldset {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px;
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <div class="card shadow profile-card">
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3 class="mb-0">👤 My Profile</h3>
+                        {% if not edit_mode %}
+                            <a href="?edit=true" class="btn btn-warning shadow-sm">
+                                Edit Profile
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <!-- PROFILE DETAILS FORM -->
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="profile">
+
+                        <fieldset {% if not edit_mode %}disabled{% endif %}
+                                  class="{% if not edit_mode %}readonly-fieldset{% endif %}">
+
+                            <h5 class="section-title">Personal Details</h5>
+
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    {{ form.first_name.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.first_name }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    {{ form.last_name.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.last_name }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    {{ form.email.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.email }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    {{ form.phone.label }}
+                                </label>
+                                {{ form.phone }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    {{ form.bio.label }}
+                                </label>
+                                {{ form.bio }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    {{ form.department.label }}
+                                </label>
+                                {{ form.department }}
+                            </div>
+
+                            <hr>
+
+                            <h5 class="section-title">Account Status</h5>
+
+                            <div class="form-check mb-3">
+                                {{ form.is_active }}
+                                <label class="form-check-label ms-2">
+                                    {{ form.is_active.label }}
+                                </label>
+                            </div>
+
+                        </fieldset>
+
+                        {% if edit_mode %}
+                            <button type="submit" class="btn btn-primary w-100 mt-3 shadow-sm">
+                                Save Profile Changes
+                            </button>
+                            <a href="{% url 'field_officer_profile' %}" 
+                               class="btn btn-secondary w-100 mt-2 shadow-sm">
+                                Cancel
+                            </a>
+                        {% endif %}
+                    </form>
+
+                    <!-- PASSWORD FORM -->
+                    {% if edit_mode %}
+                        <hr class="my-4">
+
+                        <h5 class="section-title">🔐 Change Password</h5>
+
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="form_type" value="password">
+
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    {{ password_form.old_password.label }}
+                                </label>
+                                {{ password_form.old_password }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    {{ password_form.new_password1.label }}
+                                </label>
+                                {{ password_form.new_password1 }}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    {{ password_form.new_password2.label }}
+                                </label>
+                                {{ password_form.new_password2 }}
+                            </div>
+
+                            <button type="submit" class="btn btn-danger w-100 mt-3 shadow-sm">
+                                Change Password
+                            </button>
+                        </form>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <div class="mt-4 text-center">
+                <a href="{% url 'field_officer_dashboard' %}" 
+                   class="btn btn-outline-primary shadow-sm">
+                    ← Go to Dashboard
+                </a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

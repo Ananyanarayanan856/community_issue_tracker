@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    :root {
+        --primary-brown: #6f4e37;
+        --light-brown: #a67c52;
+        --cream: #f5e6d3;
+        --soft-cream: #fdf8f3;
+        --text-dark: #4a3426;
+        --danger: #a94442;
+        --border-light: #e6d5c3;
+    }
+
+    body {
+        background-color: var(--soft-cream);
+    }
+
+    .login-wrapper {
+        min-height: 90vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 420px;
+        background: white;
+        padding: 35px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        border-top: 6px solid var(--primary-brown);
+    }
+
+    .login-title {
+        text-align: center;
+        margin-bottom: 25px;
+        color: var(--primary-brown);
+        font-weight: 600;
+    }
+
+    .form-label {
+        color: var(--text-dark);
+        font-weight: 500;
+    }
+
+    .form-control {
+        border-radius: 12px;
+        border: 1px solid var(--border-light);
+        padding: 10px 14px;
+    }
+
+    .form-control:focus {
+        border-color: var(--light-brown);
+        box-shadow: 0 0 0 0.15rem rgba(166,124,82,0.25);
+    }
+
+    .btn-login {
+        background-color: var(--primary-brown);
+        border: none;
+        border-radius: 30px;
+        padding: 10px;
+        font-weight: 500;
+        transition: 0.3s ease;
+        color: white;
+    }
+
+    .btn-login:hover {
+        background-color: var(--light-brown);
+    }
+
+    .btn-back {
+        margin-top: 15px;
+        background: var(--cream);
+        color: var(--primary-brown);
+        border-radius: 30px;
+        padding: 8px;
+        border: 1px solid var(--border-light);
+        transition: 0.3s ease;
+    }
+
+    .btn-back:hover {
+        background: var(--light-brown);
+        color: white;
+    }
+
+    .alert-danger {
+        background-color: #f8d7da;
+        border: none;
+        border-radius: 12px;
+    }
+
+</style>
+
+<div class="login-wrapper">
+    <div class="login-card">
+        <h3 class="login-title">Admin Login</h3>
+
+        {% if messages %}
+            {% for message in messages %}
+                {% if "admin_login" in message.tags %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" autocomplete="off">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+
+            <button type="submit" class="btn btn-login w-100">
+                Login as Admin
+            </button>
+        </form>
+
+        <button type="button" class="btn btn-back w-100" onclick="history.back()">← Back</button>
+    </div>
+</div>
+
+{% endblock %}

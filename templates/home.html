@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    :root {
+        --primary-brown: #6f4e37;
+        --light-brown: #a67c52;
+        --cream: #f5e6d3;
+        --soft-cream: #fdf8f3;
+        --text-dark: #4a3426;
+        --border-light: #e6d5c3;
+    }
+
+    body {
+        background: linear-gradient(135deg, var(--primary-brown), var(--light-brown));
+        min-height: 100vh;
+    }
+
+    .hero-section {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .hero-card {
+        border: none;
+        border-radius: 20px;
+        padding: 3rem;
+        background: white;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    .hero-title {
+        font-weight: 700;
+        color: var(--primary-brown);
+    }
+
+    .hero-subtitle {
+        color: var(--text-dark);
+        font-size: 1.1rem;
+    }
+
+    .btn-custom {
+        border-radius: 25px;
+        padding: 10px 20px;
+        font-weight: 600;
+        transition: 0.3s ease;
+    }
+
+    .btn-custom:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .btn-success {
+        background-color: var(--primary-brown);
+        border: none;
+        color: white;
+    }
+
+    .btn-success:hover {
+        background-color: var(--light-brown);
+        color: white;
+    }
+
+    .btn-primary {
+        background-color: var(--light-brown);
+        border: none;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: var(--primary-brown);
+        color: white;
+    }
+
+    .btn-info {
+        background-color: var(--cream);
+        border: 1px solid var(--border-light);
+        color: var(--primary-brown);
+    }
+
+    .btn-info:hover {
+        background-color: var(--light-brown);
+        color: white;
+    }
+
+    .btn-outline-success {
+        color: var(--primary-brown);
+        border: 2px solid var(--primary-brown);
+        background-color: transparent;
+    }
+
+    .btn-outline-success:hover {
+        background-color: var(--primary-brown);
+        color: white;
+        border-color: var(--primary-brown);
+    }
+</style>
+
+<div class="hero-section">
+    <div class="col-md-8 col-lg-6">
+        <div class="hero-card shadow-lg text-center">
+
+            <h1 class="hero-title mb-3">
+                 Welcome to Issue Tracker
+            </h1>
+
+            <p class="hero-subtitle mb-4">
+                Report and track community issues easily and efficiently.
+            </p>
+
+            <div class="d-grid gap-3">
+
+                <a href="{% url 'admin_login' %}" 
+                   class="btn btn-success btn-custom shadow-sm">
+                    Admin Login
+                </a>
+
+                <a href="{% url 'field_officer_login' %}" 
+                   class="btn btn-primary btn-custom shadow-sm">
+                    Field Officer Login
+                </a>
+
+                <a href="{% url 'civilian_login' %}" 
+                   class="btn btn-info btn-custom shadow-sm text-white">
+                    Civilian Login
+                </a>
+
+                <a href="{% url 'signup' %}" 
+                   class="btn btn-outline-success btn-custom shadow-sm">
+                    Civilian Sign Up
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    :root {
+        --primary-brown: #6f4e37;
+        --light-brown: #a67c52;
+        --cream: #f5e6d3;
+        --soft-cream: #fdf8f3;
+        --text-dark: #4a3426;
+        --border-light: #e6d5c3;
+        --danger-soft: #b85c38;
+    }
+
+    .dashboard-title {
+        color: var(--primary-brown);
+        font-weight: 600;
+    }
+
+    .search-box input {
+        border-radius: 20px;
+        border: 1px solid var(--border-light);
+    }
+
+    .search-box button {
+        border-radius: 20px;
+        background-color: var(--primary-brown);
+        color: white;
+        border: none;
+    }
+
+    .search-box button:hover {
+        background-color: var(--light-brown);
+    }
+
+    /* Notification Card */
+    .custom-card {
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    }
+
+    .custom-header {
+        background-color: var(--primary-brown);
+        color: white;
+        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+    }
+
+    /* Dashboard Action Cards */
+    .action-card {
+        border-radius: 20px;
+        border: none;
+        transition: 0.3s ease;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+        background-color: white;
+    }
+
+    .action-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .action-card h5 {
+        color: var(--primary-brown);
+        font-weight: 600;
+    }
+
+    .action-card p {
+        color: var(--text-dark);
+    }
+
+    .btn-theme {
+        background-color: var(--primary-brown);
+        color: white;
+        border-radius: 25px;
+        padding: 6px 20px;
+        border: none;
+        transition: 0.3s ease;
+    }
+
+    .btn-theme:hover {
+        background-color: var(--light-brown);
+        color: white;
+    }
+
+    .rules-card {
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    }
+
+    .rules-header {
+        background-color: var(--danger-soft);
+        color: white;
+        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+    }
+
+    .back-btn {
+        background-color: var(--cream);
+        border-radius: 25px;
+        padding: 6px 20px;
+        border: 1px solid var(--border-light);
+        color: var(--primary-brown);
+    }
+
+    .back-btn:hover {
+        background-color: var(--light-brown);
+        color: white;
+    }
+</style>
+
+<!-- Top Bar -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <h3 class="dashboard-title">Welcome, {{ request.user.username }}</h3>
+
+    <!-- Search -->
+    <form class="d-flex search-box" method="get" action="{% url 'all_issues' %}">
+        <input class="form-control me-2" type="search" name="q" placeholder="Search complaints..." aria-label="Search">
+        <button class="btn" type="submit">Search</button>
+    </form>
+</div>
+
+<!-- Notifications -->
+{% if unread_messages %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card custom-card">
+            <div class="card-header custom-header">
+                <h6 class="mb-0">📢 Admin Notifications ({{ unread_count }})</h6>
+            </div>
+            <div class="card-body">
+                {% for msg in unread_messages %}
+                    <div class="alert mb-2 {% if msg.message_type == 'alert' %}alert-danger{% elif msg.message_type == 'notification' %}alert-warning{% else %}alert-info{% endif %}" role="alert">
+                        <strong>{{ msg.title }}</strong><br>
+                        <p class="mb-1">{{ msg.message }}</p>
+                        <small class="text-muted">{{ msg.created_at|date:"M d, Y H:i" }}</small>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Dashboard Cards -->
+<div class="row g-4">
+
+    <!-- Report Complaint -->
+    <div class="col-md-4">
+        <div class="card action-card text-center p-4">
+            <div class="fs-1">📝</div>
+            <h5 class="mt-2">Report Complaint</h5>
+            <p>Submit a new issue or complaint</p>
+            <a href="{% url 'submit_issue' %}" class="btn btn-theme">Report</a>
+        </div>
+    </div>
+
+    <!-- Complaints -->
+    <div class="col-md-4">
+        <div class="card action-card text-center p-4">
+            <div class="fs-1">📂</div>
+            <h5 class="mt-2">Complaints</h5>
+            <p>View complaints that have been submitted</p>
+            <a href="{% url 'issue_list' %}" class="btn btn-theme">View</a>
+        </div>
+    </div>
+
+    <!-- Profile -->
+    <div class="col-md-4">
+        <div class="card action-card text-center p-4">
+            <div class="fs-1">👤</div>
+            <h5 class="mt-2">My Profile</h5>
+            <p>View or update your profile</p>
+            <a href="{% url 'civilian_profile' %}" class="btn btn-theme">Manage</a>
+        </div>
+    </div>
+
+    <!-- Safety Rules -->
+    <div class="col-md-12">
+        <div class="card rules-card mt-4">
+            <div class="card-header rules-header">
+                <h5 class="mb-0">⚠️ Safety Rules & Guidelines</h5>
+            </div>
+            <div class="card-body text-center">
+                <p class="mb-3">Learn about safety rules and regulations for different departments.</p>
+                <a href="{% url 'view_rules' %}" class="btn btn-theme btn-lg">View Safety Rules by Department</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="mt-4">
+    <button type="button" class="btn back-btn" onclick="history.back()">← Back</button>
+</div>
+
+{% endblock %}

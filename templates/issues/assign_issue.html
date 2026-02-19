@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    :root {
+        --coffee-dark: #6f4e37;
+        --coffee-medium: #8b5e3c;
+        --coffee-light: #f3e6d8;
+        --coffee-cream: #faf3eb;
+        --coffee-accent: #c9a27c;
+        --coffee-text: #4a2e1f;
+    }
+
+    body { background-color: var(--coffee-light); }
+
+    .coffee-card {
+        background-color: var(--coffee-cream);
+        border-radius: 18px;
+        border: none;
+    }
+
+    .coffee-header {
+        background-color: var(--coffee-dark);
+        color: #fff;
+        border-radius: 18px 18px 0 0;
+        text-align: center;
+    }
+
+    .coffee-info {
+        background-color: #efe2d3;
+        border-radius: 14px;
+        color: var(--coffee-text);
+    }
+
+    .coffee-btn {
+        background-color: var(--coffee-medium);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        padding: 8px 16px;
+        font-weight: 600;
+    }
+
+    .coffee-btn:hover {
+        background-color: var(--coffee-dark);
+    }
+
+    .coffee-cancel {
+        border: 1px solid var(--coffee-dark);
+        color: var(--coffee-dark);
+        border-radius: 12px;
+        padding: 8px 16px;
+    }
+
+    .coffee-cancel:hover {
+        background-color: var(--coffee-dark);
+        color: #fff;
+    }
+</style>
+                    
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow coffee-card">
+                <div class="card-header coffee-header">
+                    <h4 class="mb-0">Assign Issue to Field Officer</h4>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="mb-4 p-3 coffee-info">
+                        <p><strong>Issue Title:</strong> {{ issue.title }}</p>
+                        <p><strong>Description:</strong> {{ issue.description }}</p>
+                        <p><strong>Category:</strong>
+                            <span class="badge bg-secondary">{{ issue.get_category_display }}</span>
+                        </p>
+                        <p><strong>Status:</strong>
+                            <span class="badge bg-warning">{{ issue.get_status_display }}</span>
+                        </p>
+                        <p><strong>Reported By:</strong> {{ issue.created_by.username }}</p>
+
+                        {% if issue.assigned_field_officer %}
+                            <p><strong>Currently Assigned To:</strong>
+                                <span class="badge bg-info">
+                                    {{ issue.assigned_field_officer.get_full_name|default:issue.assigned_field_officer.username }}
+                                </span>
+                            </p>
+                        {% else %}
+                            <p class="text-muted"><em>Not yet assigned</em></p>
+                        {% endif %}
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            {{ form.as_p }}
+                        </div>
+
+                        <button type="submit" class="btn coffee-btn">
+                            Assign Issue
+                        </button>
+                        <a href="{% url 'admin_issue_list' %}" class="btn coffee-cancel ms-2">
+                            Cancel
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

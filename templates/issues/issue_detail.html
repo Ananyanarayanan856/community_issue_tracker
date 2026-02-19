@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    .coffee-card {
+        background-color: #FAF7F3;
+        border-radius: 16px;
+        border: none;
+    }
+
+    .coffee-header {
+        background-color: #6F4E37;
+        color: #fff;
+        border-radius: 16px 16px 0 0;
+    }
+
+    .coffee-text {
+        color: #3E2C23;
+    }
+
+    .coffee-muted {
+        color: #7A5C46;
+    }
+
+    .coffee-section-title {
+        color: #3E2C23;
+        font-weight: 600;
+    }
+
+    .coffee-divider {
+        border-top: 1px solid #E6D3B1;
+    }
+
+    .coffee-light-box {
+        background-color: #F5EFEA;
+        border-radius: 10px;
+    }
+
+    .coffee-btn-secondary {
+        background-color: #E6D3B1;
+        color: #3E2C23;
+        border: none;
+    }
+
+    .coffee-btn-secondary:hover {
+        background-color: #D2B48C;
+        color: #3E2C23;
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <div class="card shadow coffee-card">
+                <div class="card-header coffee-header">
+                    <h4 class="mb-0">{{ issue.title }}</h4>
+                </div>
+
+                <div class="card-body coffee-text">
+
+                    {% if issue.image %}
+                    <div class="mb-4">
+                        <img src="{{ issue.image.url }}"
+                             alt="{{ issue.title }}"
+                             class="img-fluid rounded"
+                             style="max-height: 500px; object-fit: cover; width: 100%;">
+                    </div>
+                    {% endif %}
+
+                    <h6 class="mb-3 coffee-section-title">Description</h6>
+                    <p class="lead">{{ issue.description }}</p>
+
+                    <hr class="coffee-divider">
+
+                    <!-- Issue Details -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p class="coffee-section-title">Category:</p>
+                            <p class="coffee-muted">{{ issue.get_category_display }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="coffee-section-title">Status:</p>
+                            <p>
+                                <span class="badge
+                                    {% if issue.status == 'pending' %}bg-warning
+                                    {% elif issue.status == 'in_progress' %}bg-info
+                                    {% elif issue.status == 'resolved' %}bg-success
+                                    {% elif issue.status == 'withdrawn' %}bg-danger
+                                    {% endif %}"
+                                    style="font-size: 1em; padding: 0.5em 1em;">
+                                    {{ issue.get_status_display }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Location -->
+                    {% if issue.street_address or issue.city or issue.district %}
+                    <h6 class="mb-3 coffee-section-title">📍 Location</h6>
+                    <p class="coffee-muted mb-4">
+                        {{ issue.street_address }}{% if issue.city %}, {{ issue.city }}{% endif %}
+                        {% if issue.district %}, {{ issue.district }}{% endif %}
+                        {% if issue.state %}, {{ issue.state }}{% endif %}
+                        {% if issue.pincode %} - {{ issue.pincode }}{% endif %}
+                    </p>
+                    {% endif %}
+
+                    <hr class="coffee-divider">
+
+                    <!-- Created Info -->
+                    <div class="row mb-4">
+                        {% if user_role != 'field_officer' %}
+                        <div class="col-md-6">
+                            <p class="coffee-section-title">Submitted By:</p>
+                            <p class="coffee-muted">
+                                {{ issue.civilian.get_full_name|default:issue.civilian.username }}
+                            </p>
+                        </div>
+                        {% endif %}
+                        <div class="col-md-6">
+                            <p class="coffee-section-title">Created:</p>
+                            <p class="coffee-muted">
+                                {{ issue.created_at|date:"M d, Y h:i A" }}
+                            </p>
+                        </div>
+                    </div>
+
+                    {% if issue.assigned_field_officer %}
+                    <hr class="coffee-divider">
+                    <p class="coffee-section-title">Assigned To:</p>
+                    <p class="coffee-muted">
+                        {{ issue.assigned_field_officer.get_full_name|default:issue.assigned_field_officer.username }}
+                    </p>
+                    {% endif %}
+
+                    {% if issue.admin_comment %}
+                    <hr class="coffee-divider">
+                    <p class="coffee-section-title">Admin Comment:</p>
+                    <p class="coffee-light-box p-3">
+                        {{ issue.admin_comment }}
+                    </p>
+                    {% endif %}
+
+                    {% if issue.votes %}
+                    <hr class="coffee-divider">
+                    <p class="coffee-section-title">
+                        Votes:
+                        <span class="badge bg-info">{{ issue.votes.count }}</span>
+                    </p>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <div class="mt-4 text-center">
+                {% if request.user.role == 'field_officer' %}
+                    <a href="{% url 'field_officer_dashboard' %}" class="btn coffee-btn-secondary">
+                        ← Back to Dashboard
+                    </a>
+                {% elif request.user.role == 'civilian' %}
+                    <a href="{% url 'civilian_dashboard' %}" class="btn coffee-btn-secondary">
+                        ← Back to Dashboard
+                    </a>
+                {% else %}
+                    <a href="{% url 'admin_dashboard' %}" class="btn coffee-btn-secondary">
+                        ← Back to Dashboard
+                    </a>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

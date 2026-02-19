@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .coffee-table th {
+        background-color: var(--coffee-dark);
+        color: #fff;
+    }
+
+    .coffee-back {
+        border: 1px solid var(--coffee-dark);
+        color: var(--coffee-dark);
+        border-radius: 12px;
+        padding: 8px 18px;
+    }
+
+    .coffee-back:hover {
+        background-color: var(--coffee-dark);
+        color: #fff;
+    }
+</style>
+
+<div class="container mt-5">
+    <h2 class="mb-3">All Issues</h2>
+
+    <a href="{% url 'my_issues' %}" class="btn coffee-back mb-3">
+        My Issues
+    </a>
+
+    {% if search_query %}
+        <div class="alert alert-info">
+            Search results for: <strong>"{{ search_query }}"</strong>
+            <a href="{% url 'all_issues' %}" class="ms-3">Clear</a>
+        </div>
+    {% endif %}
+
+    {% if issues %}
+    <div class="table-responsive">
+        <table class="table table-hover coffee-table shadow-sm">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Votes</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for issue in issues %}
+                <tr>
+                    <td><strong>{{ issue.title }}</strong></td>
+                    <td><span class="badge bg-secondary">{{ issue.get_category_display }}</span></td>
+                    <td>
+                        <span class="badge {% if issue.status == 'pending' %}bg-warning{% elif issue.status == 'in_progress' %}bg-info{% elif issue.status == 'resolved' %}bg-success{% endif %}">
+                            {{ issue.get_status_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge bg-info">{{ issue.votes.count }} votes</span>
+                    </td>
+                    <td>
+                        <a href="{% url 'issue_detail' issue.id %}" class="btn btn-sm btn-primary">
+                            Details
+                        </a>
+
+                        {% if issue.user_voted %}
+                            <button class="btn btn-sm btn-success" disabled>✓ Voted</button>
+                        {% else %}
+                            <a href="{% url 'vote_issue' issue.id %}" class="btn btn-sm btn-success">
+                                Vote
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="alert alert-info">No issues available.</div>
+    {% endif %}
+
+    <div class="mt-3">
+        {% if request.user.role == 'field_officer' %}
+            <a href="{% url 'field_officer_dashboard' %}" class="btn coffee-back">← Back</a>
+        {% elif request.user.role == 'civilian' %}
+            <a href="{% url 'civilian_dashboard' %}" class="btn coffee-back">← Back</a>
+        {% else %}
+            <a href="{% url 'admin_dashboard' %}" class="btn coffee-back">← Back</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

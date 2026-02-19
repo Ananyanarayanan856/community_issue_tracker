@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    .coffee-card {
+        background-color: #F5EFEA;
+        border-radius: 14px;
+        border: none;
+    }
+
+    .coffee-header {
+        background-color: #D2B48C;
+        color: #3E2C23;
+        border-radius: 14px 14px 0 0;
+    }
+
+    .btn-coffee {
+        background-color: #6F4E37;
+        color: #fff;
+        border: none;
+    }
+
+    .btn-coffee:hover {
+        background-color: #5A3F2C;
+        color: #fff;
+    }
+
+    .btn-coffee-secondary {
+        background-color: #A67C52;
+        color: #fff;
+        border: none;
+    }
+
+    .btn-coffee-secondary:hover {
+        background-color: #8F6844;
+        color: #fff;
+    }
+
+    label {
+        color: #3E2C23;
+        font-weight: 500;
+    }
+
+    .card-body p {
+        color: #3E2C23;
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow coffee-card">
+                <div class="card-header coffee-header">
+                    <h4 class="mb-0">Edit Issue</h4>
+                </div>
+
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+
+                        <button type="submit" class="btn btn-coffee w-100 mt-3">
+                            Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-3 text-center">
+                <button type="button"
+                        class="btn btn-coffee-secondary"
+                        onclick="history.back()">
+                    ← Back
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

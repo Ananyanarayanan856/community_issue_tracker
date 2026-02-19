@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    :root {
+        --primary-brown: #6f4e37;
+        --light-brown: #a67c52;
+        --cream: #f5e6d3;
+        --soft-cream: #fdf8f3;
+        --text-dark: #4a3426;
+        --border-light: #e6d5c3;
+    }
+
+    body {
+        background-color: var(--soft-cream);
+    }
+
+    .dashboard-header {
+        font-weight: 700;
+        color: var(--primary-brown);
+    }
+
+    .dashboard-card {
+        border: none;
+        border-radius: 15px;
+        transition: 0.3s ease;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .pending {
+        border-left: 6px solid var(--light-brown);
+    }
+
+    .in_progress {
+        border-left: 6px solid var(--primary-brown);
+    }
+
+    .resolved {
+        border-left: 6px solid #28a745;
+    }
+
+    .summary-number {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--primary-brown);
+    }
+
+    .table thead {
+        background-color: var(--primary-brown);
+        color: white;
+    }
+
+    .table tbody tr:hover {
+        background-color: var(--cream);
+    }
+
+    .card {
+        border-radius: 15px;
+        border: none;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    }
+
+    .card-header {
+        background-color: var(--primary-brown) !important;
+        color: white !important;
+    }
+
+    .btn-info {
+        background-color: var(--primary-brown);
+        border: none;
+    }
+
+    .btn-info:hover {
+        background-color: var(--light-brown);
+    }
+
+    .alert-info {
+        background-color: var(--cream);
+        border: 1px solid var(--border-light);
+        color: var(--text-dark);
+    }
+</style>
+
+<div class="container mt-5">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="dashboard-header">👷 Field Officer Dashboard</h1>
+            <p class="text-muted mb-0">
+                Welcome, {{ request.user.get_full_name|default:request.user.username }}
+            </p>
+        </div>
+        <a href="{% url 'field_officer_profile' %}" class="btn btn-info shadow-sm">
+            Manage Profile
+        </a>
+    </div>
+
+    <!-- Messages/Notifications -->
+    {% if request.user.received_messages.unread %}
+        <div class="alert alert-info shadow-sm alert-dismissible fade show" role="alert">
+            <strong>📬 New Notifications:</strong>
+            {% for msg in request.user.received_messages.all|dictsort:"created_at"|slice:":5" %}
+                {% if not msg.is_read %}
+                    <div class="mt-2">
+                        <strong>{{ msg.title }}</strong> - {{ msg.message|truncatewords:10 }}
+                        <small class="text-muted d-block">
+                            {{ msg.created_at|date:"M d H:i" }}
+                        </small>
+                    </div>
+                {% endif %}
+            {% endfor %}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endif %}
+
+    <!-- Admin Notifications -->
+    {% with admin_messages=unread_messages|dictsort:"sender.role" %}
+        {% if admin_messages %}
+        <div class="row g-4 mb-5">
+            <div class="col-md-12">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-info text-white rounded-top">
+                        <h6 class="mb-0">📢 Admin Notifications</h6>
+                    </div>
+                    <div class="card-body">
+                        {% for msg in admin_messages %}
+                            {% if msg.sender.role == 'admin' %}
+                                <div class="alert {% if msg.message_type == 'alert' %}alert-danger{% elif msg.message_type == 'notification' %}alert-info{% else %}alert-warning{% endif %} shadow-sm mb-3" role="alert">
+                                    <strong>{{ msg.title }}</strong>
+                                    <p class="mb-1">{{ msg.message }}</p>
+                                    <small class="text-muted">
+                                        {{ msg.created_at|date:"M d, Y H:i" }}
+                                    </small>
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card dashboard-card pending shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Pending Issues</h6>
+                    <div class="summary-number text-warning">
+                        {{ pending_count }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card dashboard-card in_progress shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">In Progress</h6>
+                    <div class="summary-number text-info">
+                        {{ in_progress_count }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card dashboard-card resolved shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted">Resolved</h6>
+                    <div class="summary-number text-success">
+                        {{ resolved_count }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assigned Issues -->
+    <h3 class="mb-4">📋 Your Assigned Issues</h3>
+
+    {% if assigned_issues %}
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Location</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for issue in assigned_issues %}
+                        <tr>
+                            <td><strong>{{ issue.title }}</strong></td>
+                            <td>{{ issue.description|truncatewords:15 }}</td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    {{ issue.get_category_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge {% if issue.status == 'pending' %}bg-warning{% elif issue.status == 'in_progress' %}bg-info{% elif issue.status == 'resolved' %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ issue.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ issue.city }}, {{ issue.district }}</td>
+                            <td>
+                                <a href="{% url 'field_officer_issue_detail' issue.id %}" class="btn btn-sm btn-outline-info">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+        <div class="alert alert-info shadow-sm">
+            No issues assigned to you yet.
+        </div>
+    {% endif %}
+
+    <div class="mt-4 text-end">
+        <a href="{% url 'logout' %}" class="btn btn-danger shadow-sm">
+            Logout
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

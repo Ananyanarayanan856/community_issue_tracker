@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    :root {
+        --primary-brown: #6f4e37;
+        --light-brown: #a67c52;
+        --cream: #f5e6d3;
+        --soft-cream: #fdf8f3;
+        --text-dark: #4a3426;
+        --border-light: #e6d5c3;
+        --danger-soft: #b85c38;
+    }
+
+    .profile-container {
+        max-width: 850px;
+        margin: 40px auto;
+        background: white;
+        padding: 35px;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+        border-top: 6px solid var(--primary-brown);
+    }
+
+    .section-title {
+        color: var(--primary-brown);
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .form-control, select {
+        border-radius: 12px;
+        border: 1px solid var(--border-light);
+        padding: 8px 12px;
+    }
+
+    .form-control:focus, select:focus {
+        border-color: var(--light-brown);
+        box-shadow: 0 0 0 0.15rem rgba(166,124,82,0.25);
+    }
+
+    fieldset:disabled {
+        opacity: 0.7;
+    }
+
+    hr {
+        border-top: 1px solid var(--border-light);
+    }
+
+    .btn-theme {
+        background-color: var(--primary-brown);
+        border: none;
+        border-radius: 25px;
+        padding: 8px;
+        color: white;
+        transition: 0.3s ease;
+    }
+
+    .btn-theme:hover {
+        background-color: var(--light-brown);
+    }
+
+    .btn-cancel {
+        background-color: var(--cream);
+        border-radius: 25px;
+        border: 1px solid var(--border-light);
+        color: var(--primary-brown);
+    }
+
+    .btn-cancel:hover {
+        background-color: var(--light-brown);
+        color: white;
+    }
+
+    .btn-danger-theme {
+        background-color: var(--danger-soft);
+        border: none;
+        border-radius: 25px;
+        padding: 8px;
+        color: white;
+    }
+
+    .btn-danger-theme:hover {
+        opacity: 0.9;
+    }
+
+    .alert-info {
+        background-color: var(--cream);
+        border: 1px solid var(--border-light);
+        border-radius: 15px;
+        color: var(--text-dark);
+    }
+
+    .edit-btn {
+        background-color: var(--light-brown);
+        border-radius: 25px;
+        color: white;
+        border: none;
+    }
+
+    .edit-btn:hover {
+        background-color: var(--primary-brown);
+    }
+
+</style>
+
+<div class="profile-container">
+
+    <h3 class="section-title">My Profile</h3>
+
+    {% if force_complete %}
+        <div class="alert alert-info alert-dismissible fade show">
+            <strong>⬆️ Complete Your Profile</strong><br>
+            Please fill in all required fields (marked with <span class="text-danger">*</span>) to continue to the dashboard.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% elif not edit_mode %}
+        <a href="?edit=true" class="btn edit-btn mb-3">Edit Profile</a>
+    {% endif %}
+
+    <!-- PROFILE FORM -->
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="profile">
+
+        <fieldset {% if not edit_mode and not force_complete %}disabled{% endif %}>
+
+            <h5 class="section-title">Personal Details</h5>
+
+            <div class="mb-3">
+                {{ form.first_name.label }} 
+                {% if force_complete %}<span class="text-danger">*</span>{% endif %}
+                {{ form.first_name }}
+            </div>
+
+            <div class="mb-3">
+                {{ form.last_name.label }} 
+                {% if force_complete %}<span class="text-danger">*</span>{% endif %}
+                {{ form.last_name }}
+            </div>
+
+            <div class="mb-3">
+                {{ form.email.label }} 
+                {% if force_complete %}<span class="text-danger">*</span>{% endif %}
+                {{ form.email }}
+            </div>
+
+            <div class="mb-3">{{ form.age.label }} {{ form.age }}</div>
+            <div class="mb-3">{{ form.job.label }} {{ form.job }}</div>
+
+            <div class="mb-3">
+                {{ form.phone.label }} 
+                <span class="text-danger">*</span>
+                {{ form.phone }}
+            </div>
+
+            <hr>
+
+            <h5 class="section-title">Address</h5>
+
+            <div class="mb-3">{{ form.house_name.label }} {{ form.house_name }}</div>
+
+            <div class="mb-3">
+                {{ form.city.label }} 
+                <span class="text-danger">*</span>
+                {{ form.city }}
+            </div>
+
+            <div class="mb-3">
+                {{ form.district.label }} 
+                <span class="text-danger">*</span>
+                {{ form.district }}
+            </div>
+
+            <div class="mb-3">
+                {{ form.state.label }} 
+                <span class="text-danger">*</span>
+                {{ form.state }}
+            </div>
+
+            <div class="mb-3">{{ form.pincode.label }} {{ form.pincode }}</div>
+
+        </fieldset>
+
+        {% if edit_mode or force_complete %}
+            <button type="submit" class="btn btn-theme w-100 mt-3">
+                {% if force_complete %}
+                    Complete Profile & Continue
+                {% else %}
+                    Save Profile Changes
+                {% endif %}
+            </button>
+
+            {% if not force_complete %}
+                <a href="{% url 'civilian_profile' %}" class="btn btn-cancel w-100 mt-2">Cancel</a>
+            {% endif %}
+        {% endif %}
+    </form>
+
+    <!-- PASSWORD FORM -->
+    {% if edit_mode and not force_complete %}
+        <hr class="mt-4">
+        <h5 class="section-title">Change Password</h5>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="form_type" value="password">
+
+            <div class="mb-3">{{ password_form.old_password.label }} {{ password_form.old_password }}</div>
+            <div class="mb-3">{{ password_form.new_password1.label }} {{ password_form.new_password1 }}</div>
+            <div class="mb-3">{{ password_form.new_password2.label }} {{ password_form.new_password2 }}</div>
+
+            <button type="submit" class="btn btn-danger-theme w-100 mt-3">
+                Change Password
+            </button>
+        </form>
+    {% endif %}
+
+</div>
+<!-- 
+<div class="text-center mt-4">
+    <a href="{% url 'civilian_dashboard' %}" class="btn btn-theme">
+         Go to Dashboard
+    </a>
+</div> -->
+<div class="text-center mt-4">
+    {% if not force_complete %}
+        <a href="{% url 'civilian_dashboard' %}" class="btn btn-theme">
+             Go to Dashboard
+        </a>
+    {% else %}
+        <p class="text-muted">Complete your profile above to access the dashboard</p>
+    {% endif %}
+</div>
+
+{% endblock %}

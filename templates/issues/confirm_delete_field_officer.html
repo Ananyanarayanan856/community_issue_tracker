@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .coffee-danger-card {
+        background-color: var(--coffee-cream);
+        border-radius: 18px;
+        border: 1px solid #c97a6b;
+    }
+
+    .coffee-danger-header {
+        background-color: #8b3a2b;
+        color: #fff;
+        border-radius: 18px 18px 0 0;
+        text-align: center;
+    }
+
+    .coffee-warning {
+        background-color: #f1d6c9;
+        border-radius: 14px;
+        color: #5a2a1f;
+    }
+</style>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow coffee-danger-card">
+                <div class="card-header coffee-danger-header">
+                    <h4 class="mb-0">⚠️ Delete Field Officer</h4>
+                </div>
+
+                <div class="card-body p-4">
+                    <p class="text-muted">
+                        Are you sure you want to delete
+                        <strong>{{ field_officer.get_full_name|default:field_officer.username }}</strong>?
+                    </p>
+
+                    <div class="alert coffee-warning">
+                        <strong>Warning:</strong> This action cannot be undone.
+                        All associated data will be deleted.
+                    </div>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger w-100">
+                            Yes, Delete Field Officer
+                        </button>
+                        <a href="{% url 'field_officer_list' %}"
+                           class="btn coffee-back w-100 mt-2">
+                            Cancel
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

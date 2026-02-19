@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    :root {
+        --coffee-dark: #6f4e37;
+        --coffee-medium: #8b5e3c;
+        --coffee-light: #f3e6d8;
+        --coffee-cream: #faf3eb;
+        --coffee-accent: #c9a27c;
+        --coffee-text: #4a2e1f;
+    }
+
+    body { background-color: var(--coffee-light); }
+
+    h3 { color: var(--coffee-dark); font-weight: 600; }
+
+    .coffee-list .list-group-item {
+        background-color: var(--coffee-cream);
+        border: 1px solid var(--coffee-accent);
+        border-radius: 14px;
+        margin-bottom: 10px;
+        color: var(--coffee-text);
+    }
+
+    .coffee-list .list-group-item:hover {
+        background-color: #efe2d3;
+    }
+
+    .coffee-back {
+        border: 1px solid var(--coffee-dark);
+        color: var(--coffee-dark);
+        border-radius: 12px;
+        padding: 8px 18px;
+    }
+
+    .coffee-back:hover {
+        background-color: var(--coffee-dark);
+        color: #fff;
+    }
+</style>
+
+<div class="container mt-4">
+  <h3>Pending Resolution Reports</h3>
+
+  {% if reports %}
+    <div class="list-group coffee-list">
+      {% for r in reports %}
+        <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+           href="{% url 'review_resolution' r.id %}">
+          <div>
+            <strong>{{ r.issue.title }}</strong><br>
+            <small>Submitted by {{ r.submitted_by.username }} on {{ r.submitted_at|date:"M d, Y H:i" }}</small>
+          </div>
+          <span class="badge bg-secondary">{{ r.get_resolution_type_display }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info">No pending resolution reports.</div>
+  {% endif %}
+
+  <div class="mt-4 mb-3">
+    <a href="{% url 'admin_dashboard' %}" class="btn coffee-back">
+        ← Go to Dashboard
+    </a>
+  </div>
+</div>
+{% endblock %}

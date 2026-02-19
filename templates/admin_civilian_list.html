@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    :root {
+        --primary-brown: #6f4e37;
+        --light-brown: #a67c52;
+        --cream: #f5e6d3;
+        --soft-cream: #fdf8f3;
+        --text-dark: #4a3426;
+        --border-light: #e6d5c3;
+        --danger: #a94442;
+    }
+
+    body {
+        background-color: var(--soft-cream);
+    }
+
+    .list-container {
+        max-width: 900px;
+        margin: 40px auto;
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        border-top: 6px solid var(--primary-brown);
+    }
+
+    .page-title {
+        text-align: center;
+        font-weight: 600;
+        color: var(--primary-brown);
+        margin-bottom: 25px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    thead {
+        background-color: var(--cream);
+    }
+
+    th {
+        padding: 14px;
+        text-align: left;
+        color: var(--primary-brown);
+        font-weight: 600;
+        border-bottom: 2px solid var(--border-light);
+    }
+
+    td {
+        padding: 14px;
+        border-bottom: 1px solid var(--border-light);
+        color: var(--text-dark);
+    }
+
+    tr:hover {
+        background-color: var(--cream);
+        transition: 0.2s ease;
+    }
+
+    .btn-view {
+        padding: 6px 14px;
+        border-radius: 20px;
+        background-color: var(--light-brown);
+        color: white;
+        text-decoration: none;
+        font-size: 13px;
+        margin-right: 5px;
+        transition: 0.3s ease;
+    }
+
+    .btn-view:hover {
+        background-color: var(--primary-brown);
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-delete {
+        padding: 6px 14px;
+        border-radius: 20px;
+        background-color: var(--danger);
+        color: white;
+        text-decoration: none;
+        font-size: 13px;
+        transition: 0.3s ease;
+    }
+
+    .btn-delete:hover {
+        opacity: 0.85;
+        color: white;
+        text-decoration: none;
+    }
+
+    .back-btn {
+        display: inline-block;
+        margin-top: 25px;
+        padding: 10px 25px;
+        background: var(--primary-brown);
+        color: white;
+        border-radius: 30px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: 0.3s ease;
+    }
+
+    .back-btn:hover {
+        background: var(--light-brown);
+        color: white;
+        text-decoration: none;
+    }
+
+</style>
+
+<div class="list-container">
+    <h3 class="page-title">Civilian List</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for c in civilians %}
+            <tr>
+                <td>{{ c.user.first_name }} {{ c.user.last_name }}</td>
+                <td>{{ c.user.email }}</td>
+                <td>
+                    <a href="{% url 'admin_civilian_detail' c.user.id %}" class="btn-view">View</a>
+                    <a href="{% url 'admin_confirm_delete' c.user.id %}" class="btn-delete">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{% url 'admin_dashboard' %}" class="back-btn">Back to Dashboard</a>
+</div>
+
+{% endblock %}

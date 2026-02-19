@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    body {
+        background-color: var(--coffee-light);
+    }
+
+    .coffee-table th {
+        background-color: var(--coffee-dark);
+        color: #101010;
+    }
+
+    .coffee-table td {
+        vertical-align: middle;
+    }
+
+    .coffee-back {
+        border: 1px solid var(--coffee-dark);
+        color: var(--coffee-dark);
+        border-radius: 12px;
+        padding: 8px 16px;
+    }
+
+    .coffee-back:hover {
+    background-color: var(--coffee-dark);
+    color: #fff;
+}
+
+    .coffee-btn {
+        background-color: #d4a574;
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        font-size: 13px;
+        transition: 0.3s ease;
+        padding: 5px 10px;
+    }
+
+    .coffee-btn:hover {
+        background-color: #c89860;
+        color: #fff;
+        text-decoration: none;
+    }
+
+    .coffee-back {
+        background-color: #d4a574;
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        padding: 8px 16px;
+        transition: 0.3s ease;
+    }
+
+    .coffee-back:hover {
+        background-color: #c89860;
+        color: #fff;
+    }
+</style>
+                   
+<div class="container mt-5">
+        {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show d-flex align-items-center" role="alert" style="margin-bottom: 15px;">
+                <span style="flex: 1;">{{ message }}</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <h2 class="mb-4">📋 All Issues</h2>
+    <div class="mb-3">
+        <a href="{% url 'admin_dashboard' %}" class="btn coffee-back">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% if issues %}
+    <div class="table-responsive">
+        <table class="table table-hover coffee-table shadow-sm">
+            <thead>
+                <tr>
+                    <th><a href="?sort=title" style="color: rgb(14, 14, 14); text-decoration: none;">Title</a></th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Assigned To</th>
+                    <th>Created By</th>
+                    <th>Action</th>
+                    <th><a href="?sort=priority" style="color: rgb(6, 6, 6); text-decoration: none;">Priority ⬇️</a></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for issue in issues %}
+                <tr>
+                    <td><strong>{{ issue.title }}</strong></td>
+                    <td>{{ issue.description|truncatewords:10 }}</td>
+                    <td>
+                        <span class="badge bg-secondary">
+                            {{ issue.get_category_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge {% if issue.status == 'pending' %}bg-warning{% elif issue.status == 'in_progress' %}bg-info{% elif issue.status == 'resolved' %}bg-success{% elif issue.status == 'resolution_submitted' %}bg-secondary{% else %}bg-danger{% endif %}">
+                            {{ issue.get_status_display }}
+                        </span>
+                        {% for report in issue.resolution_reports.all %}
+                            {% if report.approval_status == 'rejected' %}
+                                <br><span class="badge bg-danger small mt-1">Rejected</span>
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {% if issue.assigned_field_officer %}
+                            <span class="badge bg-info">
+                                {{ issue.assigned_field_officer.get_full_name|default:issue.assigned_field_officer.username }}
+                            </span>
+                        {% else %}
+                            <span class="badge bg-secondary">Unassigned</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ issue.created_by.username }}</td>
+                    <td>
+                        <a href="{% url 'update_issue_status' issue.id %}" class="btn btn-sm coffee-btn">Status</a>
+                        {% if issue.status == 'resolved' or issue.status == 'withdrawn' %}
+                            <button class="btn btn-sm coffee-btn" disabled>Assign</button>
+                        {% elif issue.assigned_field_officer %}
+                            <a href="{% url 'assign_issue' issue.id %}" class="btn btn-sm coffee-btn">Reassign</a>
+                        {% elif issue.id in assignable_issues %}
+                            <a href="{% url 'assign_issue' issue.id %}" class="btn btn-sm coffee-btn">Assign</a>
+                        {% else %}
+                            <button class="btn btn-sm coffee-btn" disabled title="Assign higher priority issues first">Assign</button>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge bg-danger">{{ issue.votes.count }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <div class="alert alert-info">No issues available.</div>
+    {% endif %}
+</div>
+
+{% endblock %}

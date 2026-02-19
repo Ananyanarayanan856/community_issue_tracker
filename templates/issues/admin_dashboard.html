@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    :root {
+        --coffee-dark: #6f4e37;
+        --coffee-medium: #8b5e3c;
+        --coffee-light: #f3e6d8;
+        --coffee-cream: #faf3eb;
+        --coffee-accent: #c9a27c;
+        --coffee-text: #4a2e1f;
+    }
+
+    body {
+        background-color: var(--coffee-light);
+    }
+
+    h2, h3 {
+        color: var(--coffee-dark);
+        font-weight: 600;
+    }
+
+    .dashboard-card {
+        background-color: var(--coffee-cream);
+        border-radius: 18px;
+        border: none;
+    }
+
+    .dashboard-card h5 {
+        color: var(--coffee-dark);
+        font-weight: 600;
+    }
+
+    .dashboard-card p {
+        color: var(--coffee-text);
+    }
+
+    .coffee-btn {
+        background-color: var(--coffee-medium);
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        padding: 10px 16px;
+        font-weight: 600;
+    }
+
+    .coffee-btn:hover {
+        background-color: var(--coffee-dark);
+        color: #fff;
+    }
+
+    .stats-box h3 {
+        margin-bottom: 0.5rem;
+    }
+</style>
+
+<div class="container mt-5">
+    <h2>Admin Dashboard</h2>
+    <p class="text-muted">Welcome {{ user.username }}</p>
+
+    <hr>
+
+    <div class="stats-box mb-4">
+        <h3>Total Issues: {{ total_issues }}</h3>
+        <h3>Pending: {{ pending_count }}</h3>
+        <h3>In Progress: {{ in_progress_count }}</h3>
+        <h3>Resolved: {{ resolved_count }}</h3>
+    </div>
+
+    <div class="row mt-4">
+
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100 dashboard-card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">📋 All Issues</h5>
+                    <p class="card-text">View, assign and manage all reported issues.</p>
+                    <a href="{% url 'admin_issue_list' %}" class="btn coffee-btn">Manage Issues</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100 dashboard-card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">👤 Civilian Profiles</h5>
+                    <p class="card-text">View or delete civilians</p>
+                    <a href="{% url 'admin_civilian_list' %}" class="btn coffee-btn">Manage Civilians</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100 dashboard-card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">👥 Field Officer Management</h5>
+                    <p class="card-text">Add, edit and manage field officers</p>
+                    <a href="{% url 'field_officer_list' %}" class="btn coffee-btn">Manage Field Officers</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100 dashboard-card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">🏢 Department Management</h5>
+                    <p class="card-text">Create, edit and delete departments</p>
+                    <a href="{% url 'manage_departments' %}" class="btn coffee-btn">Manage Departments</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100 dashboard-card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">📝 Resolution Reports</h5>
+                    <p class="card-text">Review and approve field officer resolution reports</p>
+                    <a href="{% url 'admin_resolution_list' %}" class="btn coffee-btn">View Reports</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100 dashboard-card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">📢 Send Notifications</h5>
+                    <p class="card-text">Send messages to field officers and/or civilians</p>
+                    <a href="{% url 'send_message' %}" class="btn coffee-btn">Send Message</a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    .coffee-title {
+        color: #3E2C23;
+        font-weight: 600;
+    }
+
+    .coffee-btn-primary {
+        background-color: #6F4E37;
+        color: #fff;
+        border: none;
+    }
+
+    .coffee-btn-primary:hover {
+        background-color: #5C3E2B;
+        color: #fff;
+    }
+
+    .coffee-btn-secondary {
+        background-color: #E6D3B1;
+        color: #3E2C23;
+        border: none;
+    }
+
+    .coffee-btn-secondary:hover {
+        background-color: #D2B48C;
+        color: #3E2C23;
+    }
+
+    .coffee-table thead {
+        background-color: #6F4E37;
+        color: #fff;
+    }
+
+    .coffee-table tbody tr:hover {
+        background-color: #F5EFEA;
+    }
+
+    .coffee-card {
+        background-color: #FAF7F3;
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .coffee-alert {
+        background-color: #EFE1C6;
+        border: none;
+        color: #3E2C23;
+    }
+</style>
+
+<div class="container mt-5 coffee-card">
+    <h2 class="coffee-title mb-4">Field Officer Management</h2>
+    
+    <div class="mb-3 d-flex gap-2 flex-wrap">
+        <a href="{% url 'add_field_officer' %}" class="btn coffee-btn-primary">
+            + Add Field Officer
+        </a>
+        <a href="{% url 'admin_dashboard' %}" class="btn coffee-btn-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% if field_officers %}
+        <div class="table-responsive">
+            <table class="table table-hover coffee-table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for field_officer in field_officers %}
+                    <tr>
+                        <td>{{ field_officer.username }}</td>
+                        <td>{{ field_officer.get_full_name|default:"N/A" }}</td>
+                        <td>{{ field_officer.email }}</td>
+                        <td>
+                            {% if field_officer.department %}
+                                <span class="badge bg-primary">
+                                    {{ field_officer.department.name }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    Unassigned
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="d-flex gap-1 flex-wrap">
+                            <a href="{% url 'edit_field_officer_department' field_officer.id %}"
+                               class="btn btn-sm btn-warning">
+                                Edit Department
+                            </a>
+                            <a href="{% url 'reset_field_officer_password' field_officer.id %}"
+                               class="btn btn-sm btn-danger">
+                                Reset Password
+                            </a>
+                            <a href="{% url 'delete_field_officer' field_officer.id %}"
+                               class="btn btn-sm btn-danger">
+                                Delete
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert coffee-alert">
+            No Field Officers found.
+            <a href="{% url 'add_field_officer' %}" class="fw-bold text-decoration-none">
+                Add one now
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}
